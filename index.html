@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shopee Fashion 女装选品清单</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #E85D7A;
+            --primary-light: #fce8ee;
+            --primary-dark: #c4375a;
+            --accent: #F4A855;
+            --accent2: #7C6BED;
+            --bg: #faf8f9;
+            --card-bg: #ffffff;
+            --text: #2d2038;
+            --text-muted: #9b8fa0;
+            --border: #f0e8ed;
+            --success: #27ae60;
+            --success-bg: #eafaf1;
+            --info: #2980b9;
+            --info-bg: #eaf4fb;
+            --tag-bg: #fff3f7;
+            --shadow: 0 2px 16px rgba(232,93,122,0.07);
+            --shadow-hover: 0 8px 32px rgba(232,93,122,0.16);
+            --radius: 16px;
+            --radius-sm: 8px;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'DM Sans', 'PingFang SC', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        /* ── HEADER ── */
+        header {
+            background: linear-gradient(135deg, #E85D7A 0%, #c4375a 40%, #9b1c7a 100%);
+            color: white;
+            padding: 36px 40px 28px;
+            position: relative;
+            overflow: hidden;
+        }
+        header::before {
+            content: '';
+            position: absolute; top: -60px; right: -60px;
+            width: 280px; height: 280px;
+            background: rgba(255,255,255,0.06);
+            border-radius: 50%;
+        }
+        header::after {
+            content: '';
+            position: absolute; bottom: -40px; right: 120px;
+            width: 160px; height: 160px;
+            background: rgba(255,255,255,0.04);
+            border-radius: 50%;
+        }
+        .header-inner { max-width: 1280px; margin: 0 auto; position: relative; z-index: 1; }
+        header h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 32px;
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        header h1 .badge {
+            background: rgba(255,255,255,0.2);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            padding: 4px 10px;
+            border-radius: 20px;
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+        .header-desc {
+            margin-top: 14px;
+            background: rgba(255,255,255,0.13);
+            padding: 12px 16px;
+            border-radius: var(--radius-sm);
+            font-size: 13px;
+            line-height: 1.8;
+            max-width: 700px;
+            border-left: 3px solid rgba(255,255,255,0.5);
+        }
+
+        /* ── CONTAINER ── */
+        .container { max-width: 1280px; margin: 0 auto; padding: 28px 24px; }
+
+        /* ── FILTER SECTION ── */
+        .filter-section {
+            background: var(--card-bg);
+            padding: 20px 24px;
+            border-radius: var(--radius);
+            margin-bottom: 24px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+        }
+        .filter-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+        }
+        .filter-row + .filter-row { margin-top: 10px; }
+        .filter-label {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            white-space: nowrap;
+        }
+        input[type="text"], input[type="number"], select {
+            padding: 9px 14px;
+            border: 1.5px solid var(--border);
+            border-radius: var(--radius-sm);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 13px;
+            color: var(--text);
+            background: var(--bg);
+            transition: border-color 0.2s, box-shadow 0.2s;
+            outline: none;
+        }
+        input[type="text"]:focus, input[type="number"]:focus, select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px var(--primary-light);
+        }
+        input[type="text"] { min-width: 220px; }
+        select { min-width: 130px; cursor: pointer; }
+        input[type="number"] { width: 100px; }
+
+        .count-badge {
+            margin-left: auto;
+            background: var(--primary-light);
+            color: var(--primary-dark);
+            font-weight: 700;
+            font-size: 13px;
+            padding: 6px 14px;
+            border-radius: 20px;
+            white-space: nowrap;
+        }
+        .btn-clear {
+            padding: 9px 16px;
+            background: transparent;
+            border: 1.5px solid var(--border);
+            border-radius: var(--radius-sm);
+            color: var(--text-muted);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn-clear:hover { border-color: var(--primary); color: var(--primary); }
+
+        /* ── PRODUCT GRID ── */
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+            gap: 20px;
+        }
+
+        /* ── CARD ── */
+        .card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            overflow: hidden;
+            border: 1px solid var(--border);
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            cursor: default;
+        }
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-hover);
+            border-color: #f5c5d2;
+        }
+
+        /* Site tag top-left */
+        .site-tag {
+            position: absolute; top: 10px; left: 10px;
+            background: var(--primary);
+            color: white;
+            font-size: 10px; font-weight: 700;
+            letter-spacing: 1px;
+            padding: 3px 8px; border-radius: 20px;
+            z-index: 10;
+            text-transform: uppercase;
+        }
+        /* Special tag top-right */
+        .special-tag {
+            position: absolute; top: 10px; right: 10px;
+            background: linear-gradient(90deg, var(--accent), #e0852a);
+            color: white;
+            font-size: 10px; font-weight: 700;
+            padding: 3px 8px; border-radius: 20px;
+            z-index: 10;
+        }
+        /* Official shop ribbon */
+        .official-ribbon {
+            position: absolute; top: 40px; left: 10px;
+            background: linear-gradient(90deg, #FFD700, #FFA500);
+            color: #5a3a00;
+            font-size: 9px; font-weight: 700;
+            letter-spacing: 0.5px;
+            padding: 2px 8px; border-radius: 20px;
+            z-index: 10;
+        }
+
+        /* Image */
+        .img-container {
+            width: 100%; height: 220px;
+            background: #fdf5f7;
+            overflow: hidden;
+            border-bottom: 1px solid var(--border);
+            display: flex; align-items: center; justify-content: center;
+            cursor: zoom-in;
+        }
+        .img-container img {
+            max-width: 100%; max-height: 100%;
+            object-fit: contain;
+            transition: transform 0.4s ease;
+        }
+        .card:hover .img-container img { transform: scale(1.05); }
+
+        /* Info area */
+        .info { padding: 14px 16px; flex-grow: 1; display: flex; flex-direction: column; gap: 8px; }
+
+        .item-title {
+            font-weight: 600;
+            font-size: 14px;
+            line-height: 1.45;
+            height: 40px;
+            overflow: hidden;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            word-break: break-all;
+            color: var(--text);
+        }
+
+        /* Price row */
+        .price-row {
+            display: flex;
+            align-items: baseline;
+            gap: 6px;
+        }
+        .price-label { font-size: 11px; color: var(--text-muted); font-weight: 500; }
+        .price-value {
+            color: var(--primary);
+            font-size: 18px;
+            font-weight: 700;
+        }
+        .price-value.range { font-size: 15px; }
+
+        /* Meta pills row */
+        .meta-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            align-items: center;
+        }
+        .pill {
+            font-size: 11px;
+            font-weight: 600;
+            padding: 3px 9px;
+            border-radius: 20px;
+            white-space: nowrap;
+        }
+        .pill-seller-cncb { background: #f0f0ff; color: var(--accent2); border: 1px solid #d4d0f8; }
+        .pill-seller-local { background: #fff7ed; color: #c45e00; border: 1px solid #fad9b0; }
+        .pill-official { background: linear-gradient(90deg,#fff8dc,#fff0c0); color: #8a6000; border: 1px solid #f0d070; }
+        .pill-cat { background: var(--tag-bg); color: var(--primary-dark); border: 1px solid #f5c5d2; }
+        .pill-ado { background: #f0fff4; color: #1a7a40; border: 1px solid #b2dfca; }
+
+        /* Stats row (日销量 / 日销售额) */
+        .stats-row {
+            display: flex;
+            gap: 8px;
+        }
+        .stat-box {
+            flex: 1;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 6px 10px;
+            text-align: center;
+        }
+        .stat-label {
+            font-size: 10px;
+            color: var(--text-muted);
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            margin-bottom: 2px;
+        }
+        .stat-value {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text);
+            white-space: nowrap;
+        }
+        .stat-value.sales-val { color: var(--success); }
+        .stat-value.revenue-val { color: var(--info); }
+
+        /* Footer row */
+        .footer-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid var(--border);
+            padding-top: 10px;
+            margin-top: auto;
+            font-size: 11px;
+            color: var(--text-muted);
+            gap: 6px;
+        }
+        .itemid-box {
+            font-family: monospace;
+            font-size: 11px;
+            background: var(--bg);
+            padding: 2px 7px;
+            border-radius: 4px;
+            border: 1px dashed #ddd;
+            color: #888;
+            cursor: pointer;
+            transition: border-color 0.2s, color 0.2s;
+            max-width: 110px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .itemid-box:hover { border-color: var(--primary); color: var(--primary-dark); }
+        .btn-link {
+            color: var(--primary);
+            font-weight: 700;
+            text-decoration: none;
+            font-size: 12px;
+            white-space: nowrap;
+            transition: color 0.2s;
+        }
+        .btn-link:hover { color: var(--primary-dark); text-decoration: underline; }
+
+        /* ── MODAL ── */
+        #imageModal {
+            display: none;
+            position: fixed; top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(20,0,10,0.88);
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+            cursor: zoom-out;
+        }
+        #imageModal img {
+            max-width: 88vw;
+            max-height: 88vh;
+            border-radius: var(--radius);
+            box-shadow: 0 20px 80px rgba(0,0,0,0.5);
+        }
+
+        /* ── TOAST ── */
+        #toast {
+            position: fixed; bottom: 30px; left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            background: var(--text); color: white;
+            padding: 10px 22px; border-radius: 30px;
+            font-size: 13px; font-weight: 500;
+            opacity: 0; pointer-events: none;
+            transition: all 0.3s ease;
+            z-index: 10000;
+        }
+        #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+        /* ── PAGINATION ── */
+        .pagination {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin: 32px 0 16px;
+        }
+        .pagination button {
+            padding: 8px 18px;
+            border: 1.5px solid var(--border);
+            border-radius: var(--radius-sm);
+            background: var(--card-bg);
+            color: var(--text);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .pagination button:hover:not(:disabled) { border-color: var(--primary); color: var(--primary); }
+        .pagination button:disabled { opacity: 0.35; cursor: not-allowed; }
+        .pagination .page-info { font-size: 13px; color: var(--text-muted); font-weight: 500; }
+        .pagination input[type="number"] { width: 60px; text-align: center; }
+
+        /* ── EMPTY STATE ── */
+        .empty-state {
+            text-align: center; padding: 80px 20px;
+            color: var(--text-muted);
+            grid-column: 1 / -1;
+        }
+        .empty-state .icon { font-size: 48px; margin-bottom: 16px; }
+        .empty-state h3 { font-size: 18px; font-weight: 600; margin-bottom: 8px; color: var(--text); }
+
+        /* ── FOOTER ── */
+        footer {
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 11px;
+            padding: 40px 20px;
+            letter-spacing: 0.5px;
+            border-top: 1px solid var(--border);
+            margin-top: 20px;
+        }
+
+        /* ── RESPONSIVE ── */
+        @media (max-width: 600px) {
+            header { padding: 24px 20px; }
+            header h1 { font-size: 22px; }
+            .container { padding: 16px 12px; }
+            .filter-section { padding: 14px 16px; }
+            input[type="text"] { min-width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="header-inner">
+        <h1>
+            👗 Shopee Fashion 女装选品清单
+            <span class="badge">Fashion · Women</span>
+        </h1>
+        <div class="header-desc">
+            ✨ <strong>精选女装单品</strong>，涵盖多站点优质卖家<br>
+            🌏 支持 BR / MX / MY / PH / SG / TH / TW / VN 多站点筛选<br>
+            📊 日销量与日销售额以区间形式呈现，保护商业数据隐私
+        </div>
+    </div>
+</header>
+
+<div class="container">
+
+    <!-- ── FILTER SECTION ── -->
+    <div class="filter-section">
+        <!-- Row 1: Search + Category + Price -->
+        <div class="filter-row">
+            <span class="filter-label">🔍</span>
+            <input type="text" id="searchInput" placeholder="搜索商品标题 / Item ID..." oninput="debouncedFilter()">
+
+            <select id="l1Filter" onchange="updateL2(); applyFilters()">
+                <option value="">L1 类目 (全部)</option>
+            </select>
+            <select id="l2Filter" onchange="applyFilters()">
+                <option value="">L2 类目 (全部)</option>
+            </select>
+
+            <span class="filter-label">价格</span>
+            <input type="number" id="minPrice" placeholder="Min" oninput="debouncedFilter()" style="width:80px;">
+            <span style="color:var(--text-muted); font-size:13px;">—</span>
+            <input type="number" id="maxPrice" placeholder="Max" oninput="debouncedFilter()" style="width:80px;">
+
+            <select id="sortOrder" onchange="applyFilters()">
+                <option value="default">默认排序</option>
+                <option value="priceAsc">价格 ↑</option>
+                <option value="priceDesc">价格 ↓</option>
+                <option value="salesDesc">日销量 ↓</option>
+            </select>
+
+            <button class="btn-clear" onclick="clearFilters()">✕ 重置</button>
+            <span class="count-badge" id="countDisplay">—</span>
+        </div>
+
+        <!-- Row 2: Site + Seller Type + Official + Tag -->
+        <div class="filter-row">
+            <span class="filter-label">🌏 站点</span>
+            <select id="siteFilter" onchange="applyFilters()">
+                <option value="">全部站点</option>
+                <option value="BR">🇧🇷 BR</option>
+                <option value="MX">🇲🇽 MX</option>
+                <option value="MY">🇲🇾 MY</option>
+                <option value="PH">🇵🇭 PH</option>
+                <option value="SG">🇸🇬 SG</option>
+                <option value="TH">🇹🇭 TH</option>
+                <option value="TW">🇹🇼 TW</option>
+                <option value="VN">🇻🇳 VN</option>
+            </select>
+
+            <span class="filter-label">👤 卖家类型</span>
+            <select id="sellerTypeFilter" onchange="applyFilters()">
+                <option value="">全部类型</option>
+                <option value="CNCB">CNCB</option>
+                <option value="Local">Local</option>
+            </select>
+
+            <span class="filter-label">⭐ 官方店</span>
+            <select id="officialFilter" onchange="applyFilters()">
+                <option value="">全部</option>
+                <option value="Y">✅ 官方店 (Y)</option>
+                <option value="N">— 非官方 (N)</option>
+            </select>
+
+            <span class="filter-label">🏷️ 标签</span>
+            <select id="tagFilter" onchange="applyFilters()">
+                <option value="">全部标签</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- ── PRODUCT GRID ── -->
+    <div class="product-grid" id="productGrid"></div>
+
+    <!-- ── PAGINATION ── -->
+    <div class="pagination" id="pagination"></div>
+
+</div>
+
+<!-- ── IMAGE MODAL ── -->
+<div id="imageModal" onclick="this.style.display='none'">
+    <img id="modalImg" src="" alt="">
+</div>
+
+<!-- ── TOAST ── -->
+<div id="toast"></div>
+
+<!-- ── FOOTER ── -->
+<footer>
+    <div>Shopee Fashion Selection Board · Internal Use Only</div>
+</footer>
+
+<script>
+    // ── 禁止查看源码快捷键 ──
+    document.onkeydown = (e) => {
+        if (e.keyCode === 123 ||
+            (e.ctrlKey && e.shiftKey && e.keyCode === 73) ||
+            (e.ctrlKey && e.keyCode === 85)) return false;
+    };
+
+    // ── 全局变量 ──
+    let products = [], filteredData = [], currentPage = 1;
+    const pageSize = 40;
+
+    // ── Toast 提示 ──
+    function showToast(msg) {
+        const t = document.getElementById('toast');
+        t.textContent = msg;
+        t.classList.add('show');
+        setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    // ── 数据清洗工具 ──
+    const clean = (str) => {
+        if (str === undefined || str === null) return "";
+        return str.toString().replace(/^['+]+/, '').replace(/["=\t]/g, '').trim();
+    };
+    const toNum = (str) => parseFloat(clean(str)) || 0;
+
+    // ── 数据映射：CSV每行 → 对象 ──
+    // ⚠️ 请确保 data.csv 的列顺序与下方一致
+    const mapData = (arr) => ({
+        title:              clean(arr[0]),   // A: 商品标题
+        price_min:          toNum(arr[1]),   // B: 最低价
+        price_max:          toNum(arr[2]),   // C: 最高价
+        imgUrl:             clean(arr[3]),   // D: 图片链接
+        link:               clean(arr[4]),   // E: 商品链接
+        l1:                 clean(arr[5]),   // F: 一级类目
+        l2:                 clean(arr[6]),   // G: 二级类目
+        update_date:        clean(arr[7]),   // H: 更新日期
+        itemid:             clean(arr[8]),   // I: Item ID
+        tag:                clean(arr[9]),   // J: 特殊标签
+        site:               clean(arr[10]),  // K: 站点
+        seller_type:        clean(arr[11]),  // L: 卖家类型
+        is_official_shop:   clean(arr[12]),  // M: 是否官方店
+        daily_sales_min:    toNum(arr[13]),  // N: 日销量下限
+        daily_sales_max:    toNum(arr[14]),  // O: 日销量上限
+        daily_rev_min:      toNum(arr[15]),  // P: 日销售额下限
+        daily_rev_max:      toNum(arr[16]),  // Q: 日销售额上限
+        ado_mom:            clean(arr[17]),  // R: ADO MOM
+    });
+
+    // ── 格式化区间显示 ──
+    function fmtRange(min, max, prefix = '', suffix = '') {
+        if (!min && !max) return '—';
+        if (min === max || !max) return `${prefix}${min.toLocaleString()}${suffix}`;
+        return `${prefix}${min.toLocaleString()} ~ ${max.toLocaleString()}${suffix}`;
+    }
+
+    // ── 生成站点旗帜 emoji ──
+    const siteFlag = { BR:'🇧🇷', MX:'🇲🇽', MY:'🇲🇾', PH:'🇵🇭', SG:'🇸🇬', TH:'🇹🇭', TW:'🇹🇼', VN:'🇻🇳' };
+
+    // ── 加载 CSV 数据 ──
+    async function loadData() {
+        try {
+            const res = await fetch('data.csv');
+            if (!res.ok) throw new Error('data.csv 文件未找到');
+            const text = await res.text();
+
+            products = text.split(/\r?\n/).slice(1).map((line, index) => {
+                let r = [], cur = '', q = false;
+                for (let c of line) {
+                    if (c === '"') { q = !q; }
+                    else if (c === ',' && !q) { r.push(cur.trim()); cur = ''; }
+                    else cur += c;
+                }
+                r.push(cur.trim());
+                r.push(index); // 保留原始行号
+                return r;
+            }).filter(a => {
+                // 过滤：title 不为空的行才是有效数据
+                return a[0] && a[0].replace(/["']/g, '').trim() !== '';
+            });
+
+            initFilters();
+            applyFilters();
+        } catch (e) {
+            console.error(e);
+            document.getElementById('productGrid').innerHTML = `
+                <div class="empty-state">
+                    <div class="icon">⚠️</div>
+                    <h3>无法加载数据</h3>
+                    <p>请确认 <strong>data.csv</strong> 文件与 index.html 在同一文件夹中</p>
+                    <p style="margin-top:8px; font-size:12px; color:#bbb;">${e.message}</p>
+                </div>`;
+            document.getElementById('countDisplay').textContent = '加载失败';
+        }
+    }
+
+    // ── 初始化筛选器选项 ──
+    function initFilters() {
+        // L1 类目
+        [...new Set(products.map(p => clean(p[5])))].filter(Boolean).forEach(v => {
+            document.getElementById('l1Filter').innerHTML += `<option value="${v}">${v}</option>`;
+        });
+        // 特殊标签
+        [...new Set(products.map(p => clean(p[9])).filter(Boolean))].forEach(v => {
+            document.getElementById('tagFilter').innerHTML += `<option value="${v}">${v}</option>`;
+        });
+    }
+
+    // ── 更新 L2 联动 ──
+    function updateL2() {
+        const l1 = document.getElementById('l1Filter').value;
+        const s = document.getElementById('l2Filter');
+        s.innerHTML = '<option value="">L2 类目 (全部)</option>';
+        [...new Set(products.filter(p => !l1 || clean(p[5]) === l1).map(p => clean(p[6])))].filter(Boolean)
+            .forEach(v => { s.innerHTML += `<option value="${v}">${v}</option>`; });
+    }
+
+    // ── 渲染商品卡片 ──
+    function render(dataList, page = 1) {
+        currentPage = page;
+        const grid = document.getElementById('productGrid');
+        grid.innerHTML = '';
+
+        const pageData = dataList.slice((page - 1) * pageSize, page * pageSize);
+        if (pageData.length === 0) {
+            grid.innerHTML = `<div class="empty-state">
+                <div class="icon">🔍</div>
+                <h3>没有找到符合条件的商品</h3>
+                <p>试试调整筛选条件</p>
+            </div>`;
+            renderPagination(0);
+            return;
+        }
+
+        pageData.forEach(arr => {
+            const item = mapData(arr);
+            const flag = siteFlag[item.site] || '🌐';
+
+            // 价格显示
+            const priceDisplay = (item.price_min && item.price_max && item.price_min !== item.price_max)
+                ? `<span class="price-value range">$${item.price_min} ~ $${item.price_max}</span>`
+                : `<span class="price-value">$${item.price_min || item.price_max}</span>`;
+
+            // 卖家类型 pill
+            const sellerPill = item.seller_type
+                ? `<span class="pill ${item.seller_type === 'CNCB' ? 'pill-seller-cncb' : 'pill-seller-local'}">${item.seller_type}</span>`
+                : '';
+
+            // 官方店 pill
+            const officialPill = item.is_official_shop === 'Y'
+                ? `<span class="pill pill-official">⭐ Official Shop</span>`
+                : '';
+
+            // ADO MOM pill
+            const adoPill = item.ado_mom
+                ? `<span class="pill pill-ado">📈 ${item.ado_mom}</span>`
+                : '';
+
+            // L2 pill
+            const l2Pill = item.l2
+                ? `<span class="pill pill-cat">${item.l2}</span>`
+                : '';
+
+            // 日销量 / 日销售额
+            const salesStr = fmtRange(item.daily_sales_min, item.daily_sales_max, '', ' 单');
+            const revStr   = fmtRange(item.daily_rev_min, item.daily_rev_max, '$');
+
+            // 安全转义标题中的引号
+            const safeTitle = item.title.replace(/'/g, '&#39;').replace(/"/g, '&quot;');
+            const safeId = item.itemid.replace(/'/g, '');
+
+            const card = document.createElement('div');
+            card.className = 'card';
+            card.innerHTML = `
+                <div class="site-tag">${flag} ${item.site}</div>
+                ${item.tag ? `<div class="special-tag">${item.tag}</div>` : ''}
+                ${item.is_official_shop === 'Y' && !item.tag ? `<div class="official-ribbon">Official</div>` : ''}
+
+                <div class="img-container" onclick="openModal('${item.imgUrl}')">
+                    <img src="${item.imgUrl}" loading="lazy" alt="${safeTitle}" onerror="this.src='data:image/svg+xml,<svg xmlns=\\'http://www.w3.org/2000/svg\\' width=\\'100\\' height=\\'100\\'><rect width=\\'100\\' height=\\'100\\' fill=\\'%23f9e8ed\\'/><text x=\\'50%\\' y=\\'50%\\' text-anchor=\\'middle\\' dy=\\'.3em\\' fill=\\'%23e85d7a\\' font-size=\\'12\\'>No Image</text></svg>'">
+                </div>
+
+                <div class="info">
+                    <div class="item-title" title="${safeTitle}">${item.title}</div>
+
+                    <div class="price-row">
+                        <span class="price-label">Price</span>
+                        ${priceDisplay}
+                    </div>
+
+                    <div class="meta-row">
+                        ${sellerPill}
+                        ${officialPill}
+                        ${l2Pill}
+                        ${adoPill}
+                    </div>
+
+                    <div class="stats-row">
+                        <div class="stat-box">
+                            <div class="stat-label">日销量</div>
+                            <div class="stat-value sales-val">${salesStr}</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-label">日销售额</div>
+                            <div class="stat-value revenue-val">${revStr}</div>
+                        </div>
+                    </div>
+
+                    <div class="footer-row">
+                        <span title="更新日期">📅 ${item.update_date}</span>
+                        <span class="itemid-box" title="点击复制 Item ID" onclick="copyId('${safeId}')">${safeId || '—'}</span>
+                        <a href="${item.link}" target="_blank" class="btn-link">查看 ›</a>
+                    </div>
+                </div>`;
+            grid.appendChild(card);
+        });
+
+        renderPagination(dataList.length);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ── 放大图片 ──
+    function openModal(src) {
+        document.getElementById('modalImg').src = src;
+        document.getElementById('imageModal').style.display = 'flex';
+    }
+
+    // ── 复制 Item ID ──
+    function copyId(id) {
+        if (!id) return;
+        navigator.clipboard.writeText(id).then(() => {
+            showToast(`✅ 已复制 ID: ${id}`);
+        }).catch(() => {
+            showToast(`ID: ${id}`);
+        });
+    }
+
+    // ── 分页渲染 ──
+    function renderPagination(total) {
+        const totalPages = Math.ceil(total / pageSize) || 1;
+        document.getElementById('pagination').innerHTML = `
+            <button onclick="changePage(-1)" ${currentPage === 1 ? 'disabled' : ''}>← 上一页</button>
+            <span class="page-info">${currentPage} / ${totalPages}</span>
+            <button onclick="changePage(1)" ${currentPage >= totalPages ? 'disabled' : ''}>下一页 →</button>
+            <input type="number" id="jumpPage" placeholder="页码" min="1" max="${totalPages}">
+            <button onclick="jumpToPage()">跳转</button>`;
+    }
+
+    function changePage(delta) { render(filteredData, currentPage + delta); }
+    function jumpToPage() {
+        const p = parseInt(document.getElementById('jumpPage').value);
+        const max = Math.ceil(filteredData.length / pageSize);
+        if (p >= 1 && p <= max) render(filteredData, p);
+    }
+
+    // ── 应用所有筛选 ──
+    function applyFilters() {
+        const q           = document.getElementById('searchInput').value.toLowerCase().trim();
+        const l1          = document.getElementById('l1Filter').value;
+        const l2          = document.getElementById('l2Filter').value;
+        const site        = document.getElementById('siteFilter').value;
+        const sellerType  = document.getElementById('sellerTypeFilter').value;
+        const official    = document.getElementById('officialFilter').value;
+        const tag         = document.getElementById('tagFilter').value;
+        const minP        = parseFloat(document.getElementById('minPrice').value) || 0;
+        const maxP        = parseFloat(document.getElementById('maxPrice').value) || Infinity;
+
+        filteredData = products.filter(arr => {
+            const i = mapData(arr);
+            const matchSearch = !q || i.title.toLowerCase().includes(q) || i.itemid.toLowerCase().includes(q);
+            const matchL1     = !l1 || i.l1 === l1;
+            const matchL2     = !l2 || i.l2 === l2;
+            const matchSite   = !site || i.site === site;
+            const matchSeller = !sellerType || i.seller_type === sellerType;
+            const matchOff    = !official || i.is_official_shop === official;
+            const matchTag    = !tag || i.tag === tag;
+            const matchPrice  = i.price_min >= minP && (maxP === Infinity || i.price_min <= maxP);
+            return matchSearch && matchL1 && matchL2 && matchSite && matchSeller && matchOff && matchTag && matchPrice;
+        });
+
+        // 排序
+        const sort = document.getElementById('sortOrder').value;
+        if (sort === 'priceAsc')   filteredData.sort((a,b) => toNum(a[1]) - toNum(b[1]));
+        if (sort === 'priceDesc')  filteredData.sort((a,b) => toNum(b[1]) - toNum(a[1]));
+        if (sort === 'salesDesc')  filteredData.sort((a,b) => toNum(b[13]) - toNum(a[13]));
+
+        document.getElementById('countDisplay').textContent = `共 ${filteredData.length} 款商品`;
+        render(filteredData, 1);
+    }
+
+    // ── 清除所有筛选 ──
+    function clearFilters() {
+        document.getElementById('searchInput').value = '';
+        document.getElementById('l1Filter').value = '';
+        document.getElementById('l2Filter').value = '';
+        document.getElementById('siteFilter').value = '';
+        document.getElementById('sellerTypeFilter').value = '';
+        document.getElementById('officialFilter').value = '';
+        document.getElementById('tagFilter').value = '';
+        document.getElementById('minPrice').value = '';
+        document.getElementById('maxPrice').value = '';
+        document.getElementById('sortOrder').value = 'default';
+        updateL2();
+        applyFilters();
+    }
+
+    // ── 防抖 ──
+    let timer;
+    const debouncedFilter = () => { clearTimeout(timer); timer = setTimeout(applyFilters, 300); };
+
+    // ── 启动 ──
+    window.onload = loadData;
+</script>
+</body>
+</html>
