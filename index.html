@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Shopee Fashion 女装选品清单</title>
+    <title>Shopee Fashion 女装热销品清单</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
     <style>
@@ -444,7 +444,7 @@
             <span class="badge">Fashion · Women</span>
         </h1>
         <div class="header-desc">
-            ✨ <strong>精选女装单品</strong>，涵盖多站点优质卖家<br>
+            ✨ <strong>精选女装热销品</strong>，涵盖多站点，帮你快速锁定爆款选品<br>
             🌏 支持 BR / MX / MY / PH / SG / TH / TW / VN 多站点筛选<br>
             📊 日销量与日销售额以区间形式呈现，保护商业数据隐私
         </div>
@@ -647,7 +647,10 @@
         [...new Set(products.map(p => clean(p[9])).filter(Boolean))].forEach(v => {
             document.getElementById('tagFilter').innerHTML += `<option value="${v}">${v}</option>`;
         });
+   // ✅ 【唯一改动】初始化时调用一次 updateL2()，填充全部 L2 选项
+        updateL2();
     }
+
 
     // ── 更新 L2 联动 ──
     function updateL2() {
